@@ -1,0 +1,114 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+
+    <title>小型 特命调查 天和大火</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="outerContainer">
+        <h3 class="written-in-ink"><a href="https://www.inklestudios.com/ink">WRITTEN IN INK</a></h3>
+
+        <div id="controls" class="buttons">
+          <a id="rewind" title="Restart story from beginning">restart</a>
+          <a id="save" title="Save progress">save</a>
+          <a id="reload" title="Reload from save point">load</a>
+          <a id="theme-switch" title="Switch theme">theme</a>
+        </div>
+
+        <div id="story" class="container">
+            <div class="header">
+                <h1>小型 特命调查 天和大火</h1>
+                <h2 class="byline"></h2>
+            </div>
+        </div>
+    </div>
+
+    <script src="ink.js"></script>
+    <script src="特命调查 天和大火.js"></script>
+    <script src="main.js"></script>
+<!-- 印象曲 BGM 点击播放脚本 -->
+    <audio id="bgm-audio" src="bgm.mp3" loop preload="metadata"></audio>
+    <script>
+    (function () {
+        var audio = document.getElementById('bgm-audio');
+        var storyEl = document.getElementById('story');
+        if (!audio || !storyEl) return;
+
+        function bindBgmButton(el) {
+            if (el.dataset.bgmBound) return;
+            el.dataset.bgmBound = 'true';
+
+            var songName = el.textContent.trim();
+            el.innerHTML =
+                '<span class="bgm-icon">▶</span>' +
+                '<span class="bgm-label">印象曲：' + songName + '</span>' +
+                '<span class="bgm-status">点击播放</span>';
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+
+            function toggleAudio() {
+                if (audio.paused) {
+                    audio.play().then(function () {
+                        el.classList.add('is-playing');
+                        el.querySelector('.bgm-icon').textContent = '❚❚';
+                        el.querySelector('.bgm-status').textContent = '播放中';
+                    }).catch(function () {
+                        el.querySelector('.bgm-status').textContent = '未找到 bgm.mp3';
+                    });
+                } else {
+                    audio.pause();
+                    el.classList.remove('is-playing');
+                    el.querySelector('.bgm-icon').textContent = '▶';
+                    el.querySelector('.bgm-status').textContent = '已暂停';
+                }
+            }
+
+            el.addEventListener('click', toggleAudio);
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleAudio();
+                }
+            });
+        }
+
+        // 点击右上角 restart 重开游戏时自动停掉音乐
+        var rewindBtn = document.getElementById('rewind');
+        if (rewindBtn) {
+            rewindBtn.addEventListener('click', function () {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+        }
+
+        // 自动监听 Ink 动态渲染出来的 .BGM 段落
+        var observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (m) {
+                m.addedNodes.forEach(function (node) {
+                    if (node.nodeType === 1) {
+                        if (node.classList && node.classList.contains('BGM')) {
+                            bindBgmButton(node);
+                        }
+                        if (node.querySelectorAll) {
+                            node.querySelectorAll('.BGM').forEach(bindBgmButton);
+                        }
+                    }
+                });
+            });
+        });
+        observer.observe(storyEl, { childList: true, subtree: true });
+
+        // 兼容读档后按钮已经在屏幕上的情况
+        storyEl.querySelectorAll('.BGM').forEach(bindBgmButton);
+    })();
+    </script>
+</body>
+</html>
